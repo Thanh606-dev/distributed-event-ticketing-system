@@ -1,4 +1,4 @@
-
+using EventBooking.Api.Endpoints;
 using EventBooking.Api.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -38,5 +38,7 @@ app.MapGet("/api/instance", () => Results.Ok(new
 }));
 
 app.MapHealthChecks("/health");
+
+app.MapEventEndpoints();
 
 app.Run();
