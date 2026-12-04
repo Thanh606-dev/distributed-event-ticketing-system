@@ -41,5 +41,6 @@ app.MapHealthChecks("/health");
 
 app.MapEventEndpoints();
 app.MapTicketTypeEndpoints();
+app.MapBookingEndpoints();
 
 app.Run();
