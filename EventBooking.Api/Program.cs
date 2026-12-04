@@ -1,5 +1,16 @@
 
+using EventBooking.Api.Data;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
+
+var connectionString = builder.Configuration
+    .GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException(
+        "Database connection string is missing.");
+
+builder.Services.AddDbContext<EventBookingDbContext>(
+    options => options.UseSqlServer(connectionString));
 
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks();
