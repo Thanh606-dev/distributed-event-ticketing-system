@@ -13,6 +13,86 @@ public static class EventEndpoints
         var group = app.MapGroup("/api/events")
             .WithTags("Events");
 
+group.MapPut("/{id:int}", async (
+    int id,
+    CreateEventRequest request,
+    EventBookingDbContext db) =>
+{
+    var eventItem = await db.Events.FindAsync(id);
+
+    if (eventItem is null)
+    {
+        return Results.NotFound();
+    }
+
+    if (string.IsNullOrWhiteSpace(request.Name)
+        || request.Name.Length > 200
+        || string.IsNullOrWhiteSpace(request.Location)
+        || request.Location.Length > 500
+        || (request.Description?.Length ?? 0) > 2000
+        || request.StartTime == default
+        || request.EndTime <= request.StartTime)
+    {
+        return Results.BadRequest(new
+        {
+            message = "Invalid event information."
+        });
+    }
+
+    eventItem.Name = request.Name.Trim();
+    eventItem.Description = request.Description ?? "";
+    eventItem.Location = request.Location.Trim();
+    eventItem.StartTime = request.StartTime;
+    eventItem.EndTime = request.EndTime;
+
+    await db.SaveChangesAsync();
+
+    return Results.Ok(eventItem);
+});
+
+group.MapDelete("/{id:int}", async (
+    int id,
+    EventBookingDbContext db) =>
+{
+    var eventItem = await db.Events.FindAsync(id);
+
+    if (eventItem is null)
+    {
+        return Results.NotFound();
+    }
+
+    var hasTicketTypes = await db.TicketTypes
+        .AnyAsync(t => t.EventId == id);
+
+    if (hasTicketTypes)
+    {
+        return Results.Conflict(new
+        {
+            message = "Cannot delete an event with ticket types."
+        });
+    }
+
+    db.Events.Remove(eventItem);
+
+    try
+    {
+        await db.SaveChangesAsync();
+    }
+    catch (DbUpdateException ex)
+        when (ex.InnerException is
+            Microsoft.Data.SqlClient.SqlException
+            { Number: 547 })
+    {
+        return Results.Conflict(new
+        {
+            message = "Event is referenced by other data."
+        });
+    }
+
+    return Results.NoContent();
+});
+
+
         group.MapGet("/", async (
             EventBookingDbContext db) =>
         {
