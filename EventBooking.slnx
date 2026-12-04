@@ -1,1 +1,3 @@
-<Solution />
+<Solution>
+  <Project Path="EventBooking.Api/EventBooking.Api.csproj" />
+</Solution>
