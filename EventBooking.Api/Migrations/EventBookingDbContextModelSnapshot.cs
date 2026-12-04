@@ -74,7 +74,7 @@ namespace EventBooking.Api.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Bookings");
+                    b.ToTable("Bookings", (string)null);
                 });
 
             modelBuilder.Entity("EventBooking.Api.Models.Event", b =>
@@ -111,7 +111,7 @@ namespace EventBooking.Api.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Events");
+                    b.ToTable("Events", (string)null);
                 });
 
             modelBuilder.Entity("EventBooking.Api.Models.TicketType", b =>
@@ -144,7 +144,14 @@ namespace EventBooking.Api.Migrations
 
                     b.HasIndex("EventId");
 
-                    b.ToTable("TicketTypes");
+                    b.ToTable("TicketTypes", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_TicketTypes_Price", "[Price] >= 0");
+
+                            t.HasCheckConstraint("CK_TicketTypes_SoldQuantity", "[SoldQuantity] >= 0 AND [SoldQuantity] <= [TotalQuantity]");
+
+                            t.HasCheckConstraint("CK_TicketTypes_TotalQuantity", "[TotalQuantity] > 0");
+                        });
                 });
 
             modelBuilder.Entity("EventBooking.Api.Models.Booking", b =>

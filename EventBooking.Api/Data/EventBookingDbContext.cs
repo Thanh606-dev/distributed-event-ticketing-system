@@ -24,8 +24,11 @@ public class EventBookingDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
+        // Events
         modelBuilder.Entity<Event>(entity =>
         {
+            entity.ToTable("Events");
+
             entity.HasKey(e => e.Id);
 
             entity.Property(e => e.Name)
@@ -40,8 +43,24 @@ public class EventBookingDbContext : DbContext
                 .HasMaxLength(500);
         });
 
+        // TicketTypes
         modelBuilder.Entity<TicketType>(entity =>
         {
+            entity.ToTable("TicketTypes", table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_TicketTypes_Price",
+                    "[Price] >= 0");
+
+                table.HasCheckConstraint(
+                    "CK_TicketTypes_TotalQuantity",
+                    "[TotalQuantity] > 0");
+
+                table.HasCheckConstraint(
+                    "CK_TicketTypes_SoldQuantity",
+                    "[SoldQuantity] >= 0 AND [SoldQuantity] <= [TotalQuantity]");
+            });
+
             entity.HasKey(t => t.Id);
 
             entity.Property(t => t.Name)
@@ -59,8 +78,11 @@ public class EventBookingDbContext : DbContext
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
+        // Bookings
         modelBuilder.Entity<Booking>(entity =>
         {
+            entity.ToTable("Bookings");
+
             entity.HasKey(b => b.Id);
 
             entity.Property(b => b.UserId)
