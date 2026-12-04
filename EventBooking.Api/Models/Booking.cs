@@ -17,7 +17,7 @@ public class Booking
 
     public decimal TotalPrice { get; set; }
 
-    public string Status { get; set; } = "Pending";
+    public string Status { get; set; } = BookingStatuses.Pending;
 
     public string? RejectionReason { get; set; }
 
