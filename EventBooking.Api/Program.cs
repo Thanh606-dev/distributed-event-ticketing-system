@@ -40,5 +40,6 @@ app.MapGet("/api/instance", () => Results.Ok(new
 app.MapHealthChecks("/health");
 
 app.MapEventEndpoints();
+app.MapTicketTypeEndpoints();
 
 app.Run();
