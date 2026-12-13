@@ -16,4 +16,8 @@
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\EventBooking.Contracts\EventBooking.Contracts.csproj" />
+  </ItemGroup>
+
 </Project>
