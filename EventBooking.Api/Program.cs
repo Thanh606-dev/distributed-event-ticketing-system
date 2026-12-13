@@ -1,4 +1,4 @@
-using EventBooking.Api.Messaging;
+﻿using EventBooking.Api.Messaging;
 using EventBooking.Api.Endpoints;
 using EventBooking.Api.Data;
 using Microsoft.EntityFrameworkCore;
@@ -15,7 +15,12 @@ builder.Services.AddDbContext<EventBookingDbContext>(
 
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks();
-builder.Services.AddScoped<IBookingPublisher, RabbitMqPublisher>();var app = builder.Build();
+
+builder.Services.AddScoped<IBookingPublisher, RabbitMqPublisher>();
+
+builder.Services.AddHostedService<OutboxDispatcher>();
+
+var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
@@ -44,3 +49,4 @@ app.MapTicketTypeEndpoints();
 app.MapBookingEndpoints();
 
 app.Run();
+
