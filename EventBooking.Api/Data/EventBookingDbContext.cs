@@ -1,4 +1,4 @@
-
+﻿
 using EventBooking.Api.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,10 +19,29 @@ public class EventBookingDbContext : DbContext
 
     public DbSet<Booking> Bookings => Set<Booking>();
 
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
+
     protected override void OnModelCreating(
         ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<OutboxMessage>(entity =>
+        {
+            entity.ToTable("OutboxMessages");
+
+            entity.HasKey(o => o.Id);
+
+            entity.HasIndex(o => o.BookingId)
+                .IsUnique();
+
+            entity.HasIndex(o => o.PublishedAt);
+
+            entity.HasOne(o => o.Booking)
+                .WithMany()
+                .HasForeignKey(o => o.BookingId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
 
         // Events
         modelBuilder.Entity<Event>(entity =>
@@ -114,3 +133,4 @@ public class EventBookingDbContext : DbContext
         });
     }
 }
+

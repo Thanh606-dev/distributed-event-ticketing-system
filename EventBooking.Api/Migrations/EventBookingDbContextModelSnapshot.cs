@@ -114,6 +114,31 @@ namespace EventBooking.Api.Migrations
                     b.ToTable("Events", (string)null);
                 });
 
+            modelBuilder.Entity("EventBooking.Api.Models.OutboxMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("BookingId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("PublishedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookingId")
+                        .IsUnique();
+
+                    b.HasIndex("PublishedAt");
+
+                    b.ToTable("OutboxMessages", (string)null);
+                });
+
             modelBuilder.Entity("EventBooking.Api.Models.TicketType", b =>
                 {
                     b.Property<int>("Id")
@@ -163,6 +188,17 @@ namespace EventBooking.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("TicketType");
+                });
+
+            modelBuilder.Entity("EventBooking.Api.Models.OutboxMessage", b =>
+                {
+                    b.HasOne("EventBooking.Api.Models.Booking", "Booking")
+                        .WithMany()
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Booking");
                 });
 
             modelBuilder.Entity("EventBooking.Api.Models.TicketType", b =>
