@@ -1,3 +1,4 @@
+using EventBooking.Api.Messaging;
 using EventBooking.Api.Endpoints;
 using EventBooking.Api.Data;
 using Microsoft.EntityFrameworkCore;
@@ -14,8 +15,7 @@ builder.Services.AddDbContext<EventBookingDbContext>(
 
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks();
-
-var app = builder.Build();
+builder.Services.AddScoped<IBookingPublisher, RabbitMqPublisher>();var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
