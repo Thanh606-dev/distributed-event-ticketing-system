@@ -2,5 +2,6 @@
   <Project Path="EventBooking.Api/EventBooking.Api.csproj" />
   <Project Path="EventBooking.Contracts/EventBooking.Contracts.csproj" />
   <Project Path="EventBooking.Gateway/EventBooking.Gateway.csproj" />
+  <Project Path="EventBooking.Persistence/EventBooking.Persistence.csproj" />
   <Project Path="EventBooking.Worker/EventBooking.Worker.csproj" />
 </Solution>

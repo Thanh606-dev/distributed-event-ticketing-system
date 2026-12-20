@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\EventBooking.Contracts\EventBooking.Contracts.csproj" />
+    <ProjectReference Include="..\EventBooking.Persistence\EventBooking.Persistence.csproj" />
   </ItemGroup>
 
 </Project>

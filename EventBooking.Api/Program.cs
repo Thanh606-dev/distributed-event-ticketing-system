@@ -11,7 +11,7 @@ var connectionString = builder.Configuration
         "Database connection string is missing.");
 
 builder.Services.AddDbContext<EventBookingDbContext>(
-    options => options.UseSqlServer(connectionString));
+    options => options.UseSqlServer(connectionString, sql => sql.MigrationsAssembly("EventBooking.Api")));
 
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks();
@@ -49,4 +49,5 @@ app.MapTicketTypeEndpoints();
 app.MapBookingEndpoints();
 
 app.Run();
+
 
