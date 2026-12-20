@@ -1,16 +1,34 @@
+﻿using EventBooking.Api.Data;
+using EventBooking.Api.Models;
+using Microsoft.EntityFrameworkCore;
+
 namespace EventBooking.Worker;
 
-public class Worker(ILogger<Worker> logger) : BackgroundService
+public class Worker(
+    IServiceScopeFactory scopeFactory,
+    ILogger<Worker> logger) : BackgroundService
 {
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    protected override async Task ExecuteAsync(
+        CancellationToken stoppingToken)
     {
-        while (!stoppingToken.IsCancellationRequested)
+        await using (var scope = scopeFactory.CreateAsyncScope())
         {
-            if (logger.IsEnabled(LogLevel.Information))
-            {
-                logger.LogInformation("Worker running at: {time}", DateTimeOffset.Now);
-            }
-            await Task.Delay(1000, stoppingToken);
+            var db = scope.ServiceProvider
+                .GetRequiredService<EventBookingDbContext>();
+
+            var pendingCount = await db.Bookings
+                .CountAsync(
+                    b => b.Status == BookingStatuses.Pending,
+                    stoppingToken);
+
+            logger.LogInformation(
+                "SQL Server connection verified. Pending bookings: {Count}",
+                pendingCount);
         }
+
+        logger.LogInformation(
+            "Booking Worker ready for RabbitMQ integration.");
+
+        await Task.Delay(Timeout.Infinite, stoppingToken);
     }
 }
